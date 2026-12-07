@@ -49,14 +49,14 @@ FOOTWAY_INFRASTRUCTURE_DASH_LINES = {'Áreas Pedestrianizadas'}
 # ==========================================
 # Cores hex para cada categoria de transporte público
 PUBLIC_TRANSPORT_INFRASTRUCTURE_COLORS = {
-    'Metro': '#CC0000',       # Red - Metro/Subway
-    'Bus': '#0066CC',         # Blue - Bus
-    'Train': '#00AA00',       # Green - Train
-    'Light Rail': '#FF8800',  # Orange - Light Rail (VLT)
-    'Tram': '#9933FF',        # Purple - Tram
-    'Ferry': '#00CCCC',       # Cyan - Ferry
-    'Aerial Way': '#DD8844',  # Brown - Aerial Way (cable car, gondola)
-    'Other Rail': '#FFAA00'   # Yellow - Other Rail (monorail, funicular)
+    'Metrô': '#CC0000',       # Red - Metro/Subway
+    'Ônibus': '#0066CC',         # Blue - Bus
+    'Trem': '#00AA00',       # Green - Train
+    'Trilhos Leves': '#FF8800',  # Orange - Light Rail (VLT)
+    'Bonde': '#9933FF',        # Purple - Tram
+    'Aquaviário': '#00CCCC',       # Cyan - Ferry
+    'Teleférico': '#DD8844',  # Brown - Aerial Way (cable car, gondola)
+    'Outros trilhos': '#FFAA00'   # Yellow - Other Rail (monorail, funicular)
 }
 
 # Categorias que devem ter linhas tracejadas
@@ -132,7 +132,7 @@ RETRYABLE_FETCH_ERRORS = (
 )
 
 
-def _fetch_features_with_retry(city_geom, query_dict, retries=3, wait_seconds=60):
+def _fetch_features_with_retry(city_geom, query_dict, retries=3, wait_seconds=3600):
     """Busca dados no OSM com retentativa para falhas transitórias de rede."""
     for attempt in range(1, retries + 1):
         try:
@@ -165,7 +165,7 @@ def fetch_and_process_features(city_geom, key, tags):
         query_dict = {key: tags[key]}
     
     # 1. Busca os dados no OSM (com retry para erros de conexão/transporte)
-    features = _fetch_features_with_retry(city_geom, query_dict, retries=3, wait_seconds=60)
+    features = _fetch_features_with_retry(city_geom, query_dict, retries=3, wait_seconds=3600)
     print(f"Quantidade original de features: {len(features)}\n")
     
     # 2. Converte para CRS local (metros) para cálculos precisos
@@ -354,7 +354,7 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('subway')) and row['subway'] == 'yes'))
     ]
     if any(metro_indicators):
-        return 'Metro'
+        return 'Metrô'
     
     # 2. TRAM - Bonde/Pré-metrô
     tram_indicators = [
@@ -366,7 +366,7 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('tram')) and row['tram'] == 'yes'))
     ]
     if any(tram_indicators):
-        return 'Tram'
+        return 'Bonde'
     
     # 3. LIGHT RAIL - VLT (Veículo Leve sobre Trilhos)
     light_rail_indicators = [
@@ -378,7 +378,7 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('light_rail')) and row['light_rail'] == 'yes'))
     ]
     if any(light_rail_indicators):
-        return 'Light Rail'
+        return 'Trilhos Leves'
     
     # 4. TRAIN - Trem/Estação Ferroviária
     train_indicators = [
@@ -390,7 +390,7 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('train')) and row['train'] == 'yes'))
     ]
     if any(train_indicators):
-        return 'Train'
+        return 'Trem'
     
     # 5. FERRY - Terminais e serviços de balsa
     ferry_indicators = [
@@ -400,14 +400,14 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('ferry')) and row['ferry'] == 'yes'))
     ]
     if any(ferry_indicators):
-        return 'Ferry'
+        return 'Aquaviário'
     
     # 6. AERIAL WAY - Teleféricos, bondinhos
     aerial_way_indicators = [
         (pd.notna(row.get('aerialway')) and row['aerialway'] == 'station')
     ]
     if any(aerial_way_indicators):
-        return 'Aerial Way'
+        return 'Teleférico'
     
     # 7. BUS - Estações e paradas de ônibus
     bus_indicators = [
@@ -419,14 +419,14 @@ def _categorize_public_transport_features(row):
         (pd.notna(row.get('bus')) and row['bus'] == 'yes'))
     ]
     if any(bus_indicators):
-        return 'Bus'
+        return 'Ônibus'
     
     # 8. OTHER RAIL STATIONS - Outras estações de trem/rail (monorail, funicular, etc)
     other_rail_indicators = [
         (pd.notna(row.get('station')) and row['station'] in ['monorail', 'funicular'])
     ]
     if any(other_rail_indicators):
-        return 'Other Rail'
+        return 'Outros trilhos'
     
     return None
 

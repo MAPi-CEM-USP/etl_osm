@@ -57,5 +57,5 @@ Use `merge_outputs.ipynb` after municipal runs to build merged outputs per theme
 	- `merge_scope = "selected"` and provide `selected_cd_mun`
 	- `merge_scope = "all"` to merge all municipal files found
 - Merged outputs:
-	- `Dados/Saída/merged/{theme}/features_merged.parquet`
-	- `Dados/Saída/merged/{theme}/features_merged.pmtiles`
+	- `Dados/Saída/_merged/{theme}/features_merged.parquet`
+	- `Dados/Saída/_merged/{theme}/features_merged.pmtiles`
